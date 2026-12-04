@@ -14,9 +14,10 @@ class BookController extends Controller
         $book=Book::create($request->validated());
         return response()->json($book,201);
     }
-    public function getBooksByCategory($id)
+    public function getBooksByCategory(int $id)
     {
         $books=Category::findOrFail($id)->books;
          return response()->json($books,200);
     }
+    
 }
