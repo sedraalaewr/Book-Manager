@@ -19,7 +19,7 @@ class LibraryOwnerSeeder extends Seeder
             [
                 'name' => 'Library Owner',
                 'password' => Hash::make('Owner@123456'),
-                'role' => 'library_owner',
+                'role' => 'admin',
             ]
          );
     }

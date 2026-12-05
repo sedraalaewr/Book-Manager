@@ -13,10 +13,18 @@ class Book extends Model
     'quantity',
     'price',
     'description',
+    'image'
 ];
+    protected $appends = ['image_url'];
+
+    public function getImageUrlAttribute()
+    {
+    return $this->image ? asset('storage/'.$this->image) : null;
+    }
+     
     public  function category()
     {
-     return $this->belongsTo(Category::class,'categories');
+     return $this->belongsTo(Category::class);
 
     }
 }
