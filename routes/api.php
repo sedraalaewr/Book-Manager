@@ -19,6 +19,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
 Route::post('book',[BookController::class,'store'])->middleware('CheckUser');
 Route::get('categories/{id}books',[BookController::class,'getBooksByCategory']);
+Route::get('books/{id}', [BookController::class, 'show']);
+ 
 Route::get('categories', [CategoryController::class, 'index']);
 Route::post('categories', [CategoryController::class, 'store'])->middleware('CheckUser'); 
 });

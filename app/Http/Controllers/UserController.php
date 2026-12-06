@@ -42,7 +42,7 @@ class UserController extends Controller
         'message'=>' login Successfully' ,
         'user'=>$user,
         'token'=> $token],201);
-   }
+    }
 
    public function logout(Request $request)
 {

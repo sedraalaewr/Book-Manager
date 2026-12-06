@@ -19,10 +19,16 @@ class BookController extends Controller
         $book=Book::create($data);
         return response()->json($book,201);
     }
+    
     public function getBooksByCategory(int $id)
     {
         $books=Category::findOrFail($id)->books()->where('quantity','>',0)->get();
          return response()->json($books,200);
     }
-    
+
+     public function show($id)
+    {
+    $book = Book::with('category')->findOrFail($id);
+    return response()->json($book, 200);
+    }
 }
