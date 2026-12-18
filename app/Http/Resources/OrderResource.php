@@ -22,6 +22,7 @@ class OrderResource extends JsonResource
         'location'       => $this->location,
         'payment_info'   => $this->payment_info,
         'created_at'     => $this->created_at,
+        'borrower_confirmed_received_at' => $this->borrower_confirmed_received_at,
         'items'          => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [
             'book_id'     => $item->book_id,
             'title'       => $item->book->title,

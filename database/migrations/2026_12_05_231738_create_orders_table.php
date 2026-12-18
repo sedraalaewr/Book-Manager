@@ -19,6 +19,7 @@ return new class extends Migration
              $table->decimal('total_price', 10, 2)->default(0);
              $table->string('location');
              $table->string('payment_info');
+             $table->timestamp('borrower_confirmed_received_at')->nullable();
              $table->timestamps();
         });
     }
