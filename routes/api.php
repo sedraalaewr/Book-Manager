@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Http\Request;
@@ -29,6 +30,8 @@ Route::get('/user', function (Request $request) {
  Route::get('/wallet/all-recharge-requests',[WalletController::class,'allRechargeRequests'])->middleware('CheckUser');
  Route::get('/wallet/recharge-requests',[WalletController::class,'rechargeRequestForUser']);
  Route::delete('/wallet/cancel-recharge-requests/{id}', [WalletController::class,'cancelRechargeRequest']);
+
+ Route::post('order',[OrderController::class,'store']);
 
  Route::post('book',[BookController::class,'store'])->middleware('CheckUser');
  Route::put('book/{id}',[BookController::class,'update'])->middleware('CheckUser');
