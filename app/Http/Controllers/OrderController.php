@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -130,5 +131,58 @@ class OrderController extends Controller
         ], 201);
     }
 
-    
+    public function deleteOrder(int $id)
+    {
+        DB::transaction(function () use ($id) {
+
+        $order = Order::where('user_id', Auth::user()->id)
+            ->lockForUpdate()
+            ->findOrFail($id);
+
+        if ($order->status !== 'preparing') {
+            throw ValidationException::withMessages([
+                'order' => ["This order can not be canceled because it has already been { $order->status}."],
+            ]);
+        }
+        $items = $order->items;
+
+        foreach ($items as $item) {
+
+            $book = Book::where('id', $item->book_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $book->increment('available_quantity', $item->quantity);
+            $book->decrement('reserved_quantity', $item->quantity);
+        }
+
+        $wallet = Wallet::where('user_id', $order->user_id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $balanceBefore = (float) $wallet->balance;
+        $balanceAfter = round($balanceBefore + $order->total_price, 2);
+
+        $wallet->update([
+            'balance' => $balanceAfter,
+        ]);
+
+        WalletTransaction::create([
+            'wallet_id'      => $wallet->id,
+            'order_id'       => $order->id,
+            'type'           => 'refund',
+            'amount'         => $order->total_price,
+            'balance_before' => $balanceBefore,
+            'balance_after'  => $balanceAfter,
+        ]);
+
+        $order->delete();
+    });
+
+    return response()->json([
+        'message' => 'Order cancelled successfully and amount refunded.',
+    ]);
+    }    
 }
+
+

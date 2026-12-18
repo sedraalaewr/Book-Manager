@@ -31,7 +31,9 @@ Route::get('/user', function (Request $request) {
  Route::get('/wallet/recharge-requests',[WalletController::class,'rechargeRequestForUser']);
  Route::delete('/wallet/cancel-recharge-requests/{id}', [WalletController::class,'cancelRechargeRequest']);
 
- Route::post('order',[OrderController::class,'store']);
+ Route::post('storeo_order',[OrderController::class,'store']);
+ Route::delete('delete_order/{id}',[OrderController::class,'deleteOrder']);
+
 
  Route::post('book',[BookController::class,'store'])->middleware('CheckUser');
  Route::put('book/{id}',[BookController::class,'update'])->middleware('CheckUser');
