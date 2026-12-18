@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Http\Request;
@@ -30,10 +31,20 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('wallet/recharge-requests', [WalletController::class, 'rechargeRequestForUser']);
     Route::delete('wallet/cancel-recharge-requests/{id}', [WalletController::class, 'cancelRechargeRequest']);
 
+
     // Books
     Route::post('book', [BookController::class, 'store'])->middleware('CheckUser');
     Route::put('book/{id}', [BookController::class, 'update'])->middleware('CheckUser');
     Route::delete('book/{id}', [BookController::class, 'destroy'])->middleware('CheckUser');
+
+ Route::post('storeo_order',[OrderController::class,'store']);
+ Route::delete('delete_order/{id}',[OrderController::class,'deleteOrder']);
+
+
+ Route::post('book',[BookController::class,'store'])->middleware('CheckUser');
+ Route::put('book/{id}',[BookController::class,'update'])->middleware('CheckUser');
+ Route::delete('book/{id}',[BookController::class,'destroy'])->middleware('CheckUser');
+
 
     Route::get('categories/{id}/books', [BookController::class, 'getBooksByCategory']);
     Route::get('books/{id}', [BookController::class, 'show']);

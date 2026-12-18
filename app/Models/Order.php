@@ -12,7 +12,7 @@ class Order extends Model
     public const PAYMENT_PAID = 'paid';
     public const PAYMENT_UNPAID = 'unpaid';
 
-    protected $fillable = ['location', 'payment_info'];
+    protected $fillable = ['location', 'payment_info','total_price'];
 
     
     public function user() 

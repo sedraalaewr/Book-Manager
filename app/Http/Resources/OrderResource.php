@@ -16,13 +16,11 @@ class OrderResource extends JsonResource
     {
         return [
         'id'             => $this->id,
-        'status'         => $this->status,
-        'payment_status' => $this->payment_status,
-        'total_price'    => (float) $this->total_price,
         'location'       => $this->location,
         'payment_info'   => $this->payment_info,
-        'created_at'     => $this->created_at,
-        'borrower_confirmed_received_at' => $this->borrower_confirmed_received_at,
+        'payment_status' => $this->payment_status,
+        'status'         => $this->status,
+        'total_price'    => (float) $this->total_price,
         'items'          => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [
             'book_id'     => $item->book_id,
             'title'       => $item->book->title,
