@@ -1,4 +1,5 @@
 <?php
+namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\Book;
@@ -12,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
+
      public function store(StoreOrderRequest $request)
     {
         $validated = $request->validated();
@@ -181,4 +183,5 @@ class OrderController extends Controller
         'message' => 'Order cancelled successfully and amount refunded.',
     ]);
     }    
+
 }
