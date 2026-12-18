@@ -6,14 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    const STATUS_PREPARING = 'preparing';
-    const STATUS_SENT = 'sent';
-    const STATUS_RECEIVED = 'received';
-    const PAYMENT_PAID = 'paid';
-    const PAYMENT_UNPAID = 'unpaid';
+    public const STATUS_PREPARING = 'preparing';
+    public const STATUS_SENT = 'sent';
+    public const STATUS_RECEIVED = 'received';
+    public const PAYMENT_PAID = 'paid';
+    public const PAYMENT_UNPAID = 'unpaid';
 
-    protected $fillable = ['user_id', 'status', 'payment_status', 'location', 'payment_info'];
+    protected $fillable = ['location', 'payment_info'];
 
+    
     public function user() 
     {
          return $this->belongsTo(User::class); 
@@ -22,5 +23,10 @@ class Order extends Model
     public function items()
     { 
         return $this->hasMany(OrderItem::class); 
+    }
+
+    public function walletTransactions()
+    {
+        return $this->hasMany(WalletTransaction::class);
     }
 }

@@ -14,20 +14,17 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         $categories = [
-            'Programming',
-            'Computer Science',
-            'Databases',
-            'History',
-            'Science',
-            'Novels',
+            'Sciences',
             'Literature',
-            'Self Development',
-            'Mathematics',
-            'Psychology',
+            'Art',
+            'History',
+            'Novels',
+            'Cooking',
+            'Education',
         ];
 
         foreach ($categories as $category) {
-            Category::Create([
+            Category::firstOrCreate([
                 'name' => $category
         ]);
              }    

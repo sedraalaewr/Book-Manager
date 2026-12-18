@@ -30,8 +30,8 @@ class RegisterRequest extends FormRequest
     {
         return [
             'name'     => ['required', 'string', 'max:100'],
-            'phone'    => ['required', 'string', 'regex:/^\+?[0-9]{8,15}$/', 'unique:users,phone'],
-            'password' => ['required', 'string', 'min:8', 'max:20', 'confirmed'],
+            'phone'    => ['required', 'string','regex:/^[0-9]{8,15}$/', 'unique:users,phone'],
+            'password' => ['required', 'string', 'min:8', 'max:30', 'confirmed'],
         ];
     }
 }
