@@ -14,12 +14,13 @@ class LibraryOwnerSeeder extends Seeder
      */
     public function run(): void
     {
-         User::updateOrCreate([
-                'phone' => '0999999999',
-                'name' => 'Library Owner',
-                'password' => Hash::make('Owner@123456'),
-                'role' => 'admin',
-            ]
-         );
+         $owner = User::firstOrNew(['phone' => '0999999999']);
+
+        $owner->forceFill([
+            'name'     => 'Library Owner',
+            'password' => 'Owner@123456', 
+            'role'     => 'admin',
+        ])->save();
     }
 }
+  

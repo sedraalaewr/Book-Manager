@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class OrderItem extends Model
 {
-    protected $fillable = ['order_id', 'book_id', 'quantity', 'return_date'];
+    protected $fillable = ['order_id', 'book_id', 'quantity', 'return_date','reminded_at'];
 
     protected $casts = [
         'return_date' => 'date',
