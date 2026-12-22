@@ -23,12 +23,12 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-        'location'            => ['required', 'string', 'max:255'],
-        'payment_info'        => ['required', 'string', 'max:255','in:wallet'],
-        'items'               => ['required', 'array', 'min:1', 'max:20'],
-        'items.*.book_id'     => ['required', 'integer', 'distinct', 'exists:books,id'],
-        'items.*.quantity'    => ['required', 'integer', 'min:1', 'max:10'],
-        'items.*.number_of_days' => ['required', 'integer', 'min:1'],
+        'location'               => ['required', 'string', 'max:255'],
+        'payment_info'           => ['required', 'string', 'max:255','in:wallet'],
+        'items'                  => ['required', 'array', 'min:1', 'max:20'],
+        'items.*.book_id'        => ['required', 'integer', 'distinct', 'exists:books,id'],
+        'items.*.quantity'       => ['required', 'integer', 'min:1', 'max:10'],
+        'items.*.number_of_days' => ['required', 'integer', 'min:1','max:30'],
     ];
     }
 }

@@ -21,6 +21,7 @@ class OrderResource extends JsonResource
         'payment_status' => $this->payment_status,
         'status'         => $this->status,
         'total_price'    => (float) $this->total_price,
+        'borrower_confirmed_received_at' => $this->borrower_confirmed_received_at,
         'items'          => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [
             'book_id'     => $item->book_id,
             'title'       => $item->book->title,
@@ -28,7 +29,7 @@ class OrderResource extends JsonResource
             'price'       => (float) $item->price,
             'number_of_days' => $item->number_of_days,
             'subtotal'    => round($item->price * $item->number_of_days * $item->quantity, 2),
-            'return_date' => $item->return_date->toDateString(),
+            'return_date' => $item->return_date?->toDateString(),
         ])),
     ];
     }

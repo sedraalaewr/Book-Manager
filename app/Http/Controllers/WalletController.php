@@ -13,11 +13,9 @@ use Illuminate\Support\Facades\DB;
 
 class WalletController extends Controller
 {
-   public function showWallet(){
-
-     $wallet=Auth::user()->wallet->get();
-     return response()->json($wallet,200);
-
+   public function showWallet()
+   {
+    return response()->json(Auth::user()->wallet, 200);
    }
 
    public function requestRecharge(Request $request)

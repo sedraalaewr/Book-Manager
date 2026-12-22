@@ -14,7 +14,9 @@ class Book extends Model
     'quantity',
     'price',
     'description',
-    'image'
+    'image',
+    'reserved_quantity',
+    'available_quantity'
 ];
     protected $appends = ['image_url'];
 
@@ -56,9 +58,10 @@ public function scopeSearch(Builder $query, string $term): Builder
 
     public function getImageUrlAttribute()
     {
-    return $this->image ? asset('storage/'.$this->image) : null;
-    }
-     
+    return $this->image
+        ? asset('storage/' . $this->image)
+        : asset('images/default_book.png');
+     }
     public  function category()
     {
      return $this->belongsTo(Category::class);

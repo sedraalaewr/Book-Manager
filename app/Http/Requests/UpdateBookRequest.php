@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Book;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -29,11 +30,16 @@ class UpdateBookRequest extends FormRequest
 
             'author' => 'sometimes|required|string|max:255',
 
-            'quantity' => 'sometimes|required|integer|min:0',
+           'quantity' => [
+           'sometimes', 'required', 'integer',
+           'min:' . (Book::find($this->route('id'))?->reserved_quantity ?? 0),
+            ],
 
             'price' => 'sometimes|required|numeric|min:0',
 
             'description' => 'sometimes|nullable|string',
+
+            'image' => 'sometimes|image|mimes:png,jpg,jpeg,gif|max:2048'
         ];
     }
 }

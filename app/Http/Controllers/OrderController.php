@@ -2,10 +2,14 @@
 namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreOrderRequest;
+use App\Http\Resources\OrderResource;
 use App\Models\Book;
 use App\Models\Order;
+use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
+use App\Notifications\BorrowerConfirmedReceiptNotification;
+use App\Notifications\NewOrderNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +17,37 @@ use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
+    public function getOrders(Request $request)
+    {
+    $request->validate([
+        'status' => 'sometimes|required|in:preparing,sent,received'
+    ]);
+
+    if ($request->has('status')) {
+        $orders = Order::with('user','items.book')->where('status', $request->status)->get();
+    } else {
+        $orders = Order::with('user','items.book')->get();
+    }
+
+    return response()->json($orders, 200);
+    }
+
+    public function getOrdersUser()
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+       return response()->json($user->orders()->with('items.book')->get(), 200);
+    }
+    public function archive()
+    {
+         /** @var \App\Models\User $user */
+         $user = Auth::user();
+         $orders=$user->orders()-> 
+         where('status',Order::STATUS_RECEIVED)->
+         with('items.book')->get();
+         return response()->json($orders,200);
+    }
+    
 
      public function store(StoreOrderRequest $request)
     {
@@ -111,6 +146,7 @@ class OrderController extends Controller
             $order->forceFill([
                 'payment_status' => 'paid'
             ])->save();
+            
 
             // 8. Record wallet transaction
             WalletTransaction::create([
@@ -125,6 +161,11 @@ class OrderController extends Controller
             return $order;
         });
 
+             $owner = User::where('role', 'admin')->first();
+
+             if ($owner) {
+            $owner->notify(new NewOrderNotification($order));
+          }
         return response()->json([
             'message' => 'Order created successfully.',
             'order' => $order->load('items.book'),
@@ -141,7 +182,7 @@ class OrderController extends Controller
 
         if ($order->status !== 'preparing') {
             throw ValidationException::withMessages([
-                'order' => ["This order can not be canceled because it has already been { $order->status}."],
+                'order' => ["This order can not be canceled because it has already been {$order->status}."],
             ]);
         }
         $items = $order->items;
@@ -182,6 +223,121 @@ class OrderController extends Controller
     return response()->json([
         'message' => 'Order cancelled successfully and amount refunded.',
     ]);
-    }    
+    }
+    
+    public function updateStatus(Request $request, $id)
+    {
+    $request->validate([
+        'status' => ['required', 'in:sent,received'],
+    ]);
+
+    $order = DB::transaction(function () use ($request, $id) {
+
+        $order = Order::with('items')
+            ->lockForUpdate()
+            ->findOrFail($id);
+
+        $next = [
+            Order::STATUS_PREPARING => Order::STATUS_SENT,
+            Order::STATUS_SENT => Order::STATUS_RECEIVED,
+        ];
+
+        $allowed = $next[$order->status] ?? null;
+
+        abort_if(
+            $allowed !== $request->status,
+            422,
+            'Invalid status transition.'
+        );
+
+        // Check payment before sending
+        if ($request->status === Order::STATUS_SENT) {
+
+            abort_if(
+                $order->payment_status !== 'paid',
+                422,
+                'Cannot send an unpaid order.'
+            );
+
+            foreach ($order->items as $item) {
+
+                $book = Book::lockForUpdate()
+                    ->findOrFail($item->book_id);
+
+                abort_if(
+                    $book->reserved_quantity < $item->quantity,
+                    422,
+                    "Not enough reserved quantity for book: {$book->title}"
+                );
+
+                $book->decrement('quantity', $item->quantity);
+                $item->update(['return_date' => now()->addDays($item->number_of_days)]);
+                $book->decrement('reserved_quantity', $item->quantity);
+            }
+        }
+
+        // Check borrower confirmation before receiving
+        if ($request->status === Order::STATUS_RECEIVED) {
+
+            abort_if(
+                $order->borrower_confirmed_received_at === null,
+                422,
+                'Borrower has not confirmed receipt yet.'
+            );
+        }
+
+        $order->update([
+            'status' => $request->status,
+        ]);
+
+        return $order;
+    });
+
+    return new OrderResource(
+    $order->load('items.book')
+    );
+   }
+
+    public function confirmReceipt(Request $request, $id)
+    {
+    $order = DB::transaction(function () use ($request, $id) {
+
+        $order = Order::where('user_id', $request->user()->id)
+            ->lockForUpdate()
+            ->findOrFail($id);
+
+        abort_if(
+            $order->status !== Order::STATUS_SENT,
+            422,
+            'Order is not sent yet.'
+        );
+
+        abort_if(
+            $order->borrower_confirmed_received_at !== null,
+            422,
+            'Receipt has already been confirmed.'
+        );
+
+        $order->update([
+            'borrower_confirmed_received_at' => now(),
+        ]);
+
+        return $order;
+    });
+
+    $owner = User::where('role', 'admin')->firstOrFail();
+
+    $owner->notify(
+        new BorrowerConfirmedReceiptNotification(
+            $order,
+            $request->user()->name
+        )
+    );
+
+    return response()->json([
+        'message' => 'Receipt confirmation sent successfully.',
+        'order' => $order,
+    ], 200);
+}   
 
 }

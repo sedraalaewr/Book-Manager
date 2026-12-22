@@ -24,6 +24,7 @@ class User extends Authenticatable
         'name',
         'phone',
         'password',
+        'address'
     ];
 
     /**
@@ -56,7 +57,7 @@ class User extends Authenticatable
 
      public function favoriteBooks()
     {
-        return $this->belongsToMany(Book::class,'favorites');
+        return $this->belongsToMany(Book::class,'favorites')->withTimestamps();
     }
 
     public function wallet()

@@ -47,15 +47,25 @@ class ReturnReminderNotification extends Notification
      *
      * @return array<string, mixed>
      */
-    public function toArray(object $notifiable): array
-    {
-        return [
-            'type' => 'return_reminder',
-            'order_item_id' => $this->item->id,
-            'order_id' => $this->item->order_id,
-            'return_date' => $this->item->due_date,
-            'message' => 'Your book return date is approaching.',
+   public function toArray(object $notifiable): array
+   {
+    $days = (int) today()->diffInDays($this->item->return_date);
+    $title = $this->item->book->title;
 
-        ];
-    }
+    $when = match ($days) {
+        0 => 'today',
+        1 => 'tomorrow',
+        default => "in {$days} days",
+     };
+
+    return [
+        'type' => 'return_reminder',
+        'order_item_id' => $this->item->id,
+        'order_id' => $this->item->order_id,
+        'book_title' => $title,
+        'return_date' => $this->item->return_date->toDateString(),
+        'days_remaining' => $days,
+        'message' => "Reminder: \"{$title}\" is due {$when}.",
+      ];
+   }
 }

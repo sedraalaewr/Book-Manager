@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Order;
 use App\Models\OrderItem;
 use App\Notifications\ReturnReminderNotification;
 use Illuminate\Console\Command;
@@ -28,15 +29,14 @@ class SendReturnReminders extends Command
      */
     public function handle()
     {
-          $tomorrow = now()->addDay()->toDateString();
-
-        $items = OrderItem::whereHas('order', function ($query) {
-                $query->where('status', 'received');
-            })
-            ->whereDate('return_date', $tomorrow)
-            ->whereNull('reminded_at')
-            ->with('order.user')
-            ->get();
+         $items = OrderItem::whereHas('order', function ($query) {
+         $query->whereIn('status', [Order::STATUS_SENT, Order::STATUS_RECEIVED]);
+        })
+              ->whereDate('return_date', '>=', today())
+              ->whereDate('return_date', '<=', today()->addDay())
+              ->whereNull('reminded_at')
+              ->with(['order.user', 'book'])
+              ->get();
 
         foreach ($items as $item) {
 

@@ -2,59 +2,117 @@
 
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
-Route::post('register', [UserController::class, 'register']);
-Route::post('login', [UserController::class, 'login']);
-Route::post('dashboardLogin', [UserController::class, 'dashboardLogin']);
+//  Authentication (public) 
+Route::controller(UserController::class)->group(function () {
+    Route::post('register', 'register');
+    Route::post('login', 'login');
+    Route::post('dashboardLogin', 'dashboardLogin');
+});
 
 Route::middleware('auth:sanctum')->group(function () {
 
-    Route::post('logout', [UserController::class, 'logout']);
-    Route::post('logoutAll', [UserController::class, 'logoutAll']);
+    Route::get('user', fn (Request $request) => $request->user());
 
-    // Wallet
-    Route::get('wallet', [WalletController::class, 'showWallet']);
-    Route::get('wallets', [WalletController::class, 'index'])->middleware('CheckUser');
-    Route::post('recharge', [WalletController::class, 'requestRecharge']);
-    Route::post('wallet/recharge/{id}/approve', [WalletController::class, 'approveRecharge'])->middleware('CheckUser');
-    Route::post('wallet/recharge/{id}/reject', [WalletController::class, 'rejectRecharge'])->middleware('CheckUser');
-    Route::get('wallet/all-recharge-requests', [WalletController::class, 'allRechargeRequests'])->middleware('CheckUser');
-    Route::get('wallet/recharge-requests', [WalletController::class, 'rechargeRequestForUser']);
-    Route::delete('wallet/cancel-recharge-requests/{id}', [WalletController::class, 'cancelRechargeRequest']);
+    Route::controller(UserController::class)->group(function () {
+        Route::post('logout', 'logout');
+        Route::post('logoutAll', 'logoutAll');
+    });
 
+    //  Profile 
+    Route::prefix('profile')->controller(ProfileController::class)->group(function () {
+        Route::get('/', 'show');
+        Route::put('/', 'update');
+        Route::put('password', 'changePassword');
+    });
 
-    // Books
-    Route::post('book', [BookController::class, 'store'])->middleware('CheckUser');
-    Route::put('book/{id}', [BookController::class, 'update'])->middleware('CheckUser');
-    Route::delete('book/{id}', [BookController::class, 'destroy'])->middleware('CheckUser');
+    // Books & Categories 
+    Route::controller(BookController::class)->group(function () {
+        Route::get('books', 'all');
+        Route::get('books/{id}', 'show');
+        Route::get('search/books', 'search');
+        Route::get('categories/{id}/books', 'getBooksByCategory');
+    });
 
- Route::post('storeo_order',[OrderController::class,'store']);
- Route::delete('delete_order/{id}',[OrderController::class,'deleteOrder']);
-
-
- Route::post('book',[BookController::class,'store'])->middleware('CheckUser');
- Route::put('book/{id}',[BookController::class,'update'])->middleware('CheckUser');
- Route::delete('book/{id}',[BookController::class,'destroy'])->middleware('CheckUser');
-
-
-    Route::get('categories/{id}/books', [BookController::class, 'getBooksByCategory']);
-    Route::get('books/{id}', [BookController::class, 'show']);
-    Route::get('books', [BookController::class, 'all']);
-
-    // Categories
     Route::get('categories', [CategoryController::class, 'index']);
-    Route::post('categories', [CategoryController::class, 'store'])->middleware('CheckUser');
 
-    // Search
-    Route::get('search/books', [BookController::class, 'search']);
+    // My Wallet 
+    Route::get('wallet', [WalletController::class, 'showWallet']);
 
+    //  Notifications 
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', function (Request $request) {
+            return response()->json(
+                $request->user()->notifications()->latest()->get()
+            );
+        });
+
+        Route::post('{id}/read', function (Request $request, $id) {
+            $request->user()->notifications()->findOrFail($id)->markAsRead();
+
+            return response()->json(['message' => 'Notification marked as read']);
+        });
+    });
+
+    // Borrower only 
+    Route::middleware('CheckBorrower')->group(function () {
+
+        Route::controller(OrderController::class)->group(function () {
+            Route::post('storeo_order', 'store');
+            Route::delete('delete_order/{id}', 'deleteOrder');
+            Route::get('my-orders', 'getOrdersUser');
+            Route::get('archive', 'archive');
+            Route::post('orders/{id}/confirm-receipt', 'confirmReceipt');
+        });
+
+        Route::post('recharge', [WalletController::class, 'requestRecharge']);
+
+        Route::prefix('wallet')->controller(WalletController::class)->group(function () {
+            Route::get('recharge-requests', 'rechargeRequestForUser');
+            Route::delete('cancel-recharge-requests/{id}', 'cancelRechargeRequest');
+        });
+
+        Route::prefix('favorites')->controller(FavoriteController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('{book}', 'store');
+            Route::delete('{book}', 'destroy');
+        });
+    });
+
+    // Library owner only 
+    Route::middleware('CheckUser')->group(function () {
+
+        Route::prefix('book')->controller(BookController::class)->group(function () {
+            Route::post('/', 'store');
+            Route::put('{id}', 'update');
+            Route::delete('{id}', 'destroy');
+        });
+
+    
+
+        Route::prefix('orders')->controller(OrderController::class)->group(function () {
+            Route::get('/', 'getOrders');
+            Route::put('{id}/status', 'updateStatus');
+        });
+
+        Route::get('wallets', [WalletController::class, 'index']);
+        Route::prefix('wallet')->controller(WalletController::class)->group(function () {
+            Route::get('all-recharge-requests', 'allRechargeRequests');
+            Route::post('recharge/{id}/approve', 'approveRecharge');
+            Route::post('recharge/{id}/reject', 'rejectRecharge');
+        });
+
+        Route::prefix('reports')->controller(ReportController::class)->group(function () {
+            Route::get('borrowed-books', 'borrowedBooks');
+            Route::get('orders', 'orders');
+        });
+    });
 });

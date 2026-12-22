@@ -9,6 +9,7 @@ use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class BookController extends Controller
 {
@@ -43,6 +44,12 @@ class BookController extends Controller
                 'message' => 'Book not found.',
             ], 404);
         }
+        $oldImage = null;
+
+        if ($request->hasFile('image')) {
+            $oldImage = $book->image;
+            $validated['image'] = $request->file('image')->store('books', 'public');
+           }
 
         $book = DB::transaction(function () use ($book, $validated) {
             
@@ -58,11 +65,13 @@ class BookController extends Controller
                 min($newQuantity, $currentAvailable + $diff)
             )
              ])->save(); 
-        }
+         }
             $book->update($validated);
             return $book->fresh(['category']); 
         });
-
+        if ($oldImage) {
+        Storage::disk('public')->delete($oldImage);
+       }
         return response()->json([
             'message' => 'Book updated successfully.',
             'data'    => $book,
@@ -90,7 +99,7 @@ class BookController extends Controller
 
     public function getBooksByCategory(int $id)
     {
-        $books=Category::findOrFail($id)->books()->where('quantity','>',0)->get();
+        $books=Category::findOrFail($id)->books()->where('available_quantity','>',0)->get();
          return response()->json($books,200);
     }
 

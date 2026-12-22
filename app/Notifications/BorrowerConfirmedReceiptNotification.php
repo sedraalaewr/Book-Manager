@@ -9,14 +9,17 @@ use Illuminate\Notifications\Notification;
 
 class BorrowerConfirmedReceiptNotification extends Notification
 {
-    use Queueable;
+      use Queueable;
+      protected $order;
+      protected $borrowerName;
 
     /**
      * Create a new notification instance.
      */
-    public function __construct()
+    public function __construct($order, $borrowerName)
     {
-        //
+          $this->order = $order;
+          $this->borrowerName = $borrowerName;
     }
 
     /**
@@ -26,7 +29,7 @@ class BorrowerConfirmedReceiptNotification extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['database'];
     }
 
     /**
@@ -48,7 +51,8 @@ class BorrowerConfirmedReceiptNotification extends Notification
     public function toArray(object $notifiable): array
     {
         return [
-            //
+            'order_id' => $this->order->id,
+            'message' => "The borrower {$this->borrowerName} confirmed receiving the order.",
         ];
     }
 }

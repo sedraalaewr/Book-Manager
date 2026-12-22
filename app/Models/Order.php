@@ -10,9 +10,15 @@ class Order extends Model
     public const STATUS_SENT = 'sent';
     public const STATUS_RECEIVED = 'received';
     public const PAYMENT_PAID = 'paid';
-    public const PAYMENT_UNPAID = 'unpaid';
+    public const PAYMENT_UNPAID = 'unpaid'; 
 
-    protected $fillable = ['location', 'payment_info','total_price'];
+    protected $fillable = [
+    'location',
+    'payment_info',
+    'total_price',
+    'status',
+    'borrower_confirmed_received_at',
+    ];
 
     
     public function user() 
@@ -21,7 +27,7 @@ class Order extends Model
     }
 
     public function items()
-    { 
+    {  
         return $this->hasMany(OrderItem::class); 
     }
 

@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
        CategorySeeder::class,
        LibraryOwnerSeeder::class,
+       BookSeeder::class
        ]);
     }
 }
