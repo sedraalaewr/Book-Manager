@@ -121,14 +121,21 @@ public function rechargeRequestForUser(Request $request)
 public function allRechargeRequests(Request $request)
 {
     $validated = $request->validate([
-        'status' => 'required|in:pending,approved,rejected',
+        'status' => 'required|in:pending,approved,rejected,all',
     ]);
+    $status = $validated['status'];
 
-    $requests = WalletRechargeRequest::with('user')
-        ->where('status', $validated['status'])
+    if($status==='all'){
+      $requests = WalletRechargeRequest::with('user')->latest()
+        ->get();
+    }
+    else{
+         $requests = WalletRechargeRequest::with('user')
+        ->where('status', $status)
         ->latest()
         ->get();
-
+    }
+   
     return response()->json([
         'message' => 'Recharge requests retrieved successfully',
         'status' => $validated['status'],

@@ -66,7 +66,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('CheckBorrower')->group(function () {
 
         Route::controller(OrderController::class)->group(function () {
-            Route::post('storeo_order', 'store');
+            Route::post('store_order', 'store');
             Route::delete('delete_order/{id}', 'deleteOrder');
             Route::get('my-orders', 'getOrdersUser');
             Route::get('archive', 'archive');
