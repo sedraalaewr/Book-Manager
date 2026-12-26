@@ -6,34 +6,45 @@ use App\Models\Book;
 use App\Models\Category;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Http;
 
 class BookSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
-     public function run(): void
+    public function run(): void
     {
-        // [category, title, author, quantity, price]
+        // [category, title, author, quantity, price, cover]
         $books = [
-            ['Sciences', 'On the Origin of Species', 'Charles Darwin', 3, 1.5],
-            ['Sciences', 'Relativity', 'Albert Einstein', 4, 2],
-            ['Literature', 'Hamlet', 'William Shakespeare', 5, 1],
-            ['Literature', 'The Prophet', 'Kahlil Gibran', 6, 2.5],
-            ['Art', 'A Treatise on Painting', 'Leonardo da Vinci', 3, 1.5],
-            ['Art', 'The Book of Tea', 'Okakura Kakuzo', 4, 2],
-            ['History', 'The Histories', 'Herodotus', 5, 1],
-            ['History', 'The Muqaddimah', 'Ibn Khaldun', 6, 2.5],
-            ['Novels', 'Pride and Prejudice', 'Jane Austen', 3, 1.5],
-            ['Novels', 'Les Miserables', 'Victor Hugo', 4, 2],
-            ['Cooking', 'Household Management', 'Isabella Beeton', 5, 1],
-            ['Cooking', 'The Physiology of Taste', 'Brillat-Savarin', 6, 2.5],
-            ['Education', 'Emile', 'Jean-Jacques Rousseau', 3, 1.5],
-            ['Education', 'Democracy and Education', 'John Dewey', 4, 2],
+            ['Sciences', 'The Science Book', 'Adam Carter', 5, 2.5, 'science-book.jpg'],
+            ['Sciences', 'Science Notebook', 'Cahaya Dewi', 4, 1, 'science-notebook.jpg'],
+            ['Sciences', 'Science Lab Notebook', 'Lina Hadded', 4, 1, 'science-lab-notebook.jpg'],
+            ['Literature', 'Hamlet', 'William Shakespeare', 5, 1.5, 'hamlet.jpg'],
+            ['Literature', 'The Sorrows of Young Werther', 'Johann Wolfgang von Goethe', 4, 1.5, 'werther.jpg'],
+            ['Literature', 'The Great Gatsby', 'F. Scott Fitzgerald', 6, 2, 'great-gatsby.jpg'],
+            ['Literature', 'The Volcano Lover', 'Susan Sontag', 3, 2, 'volcano-lover.jpg'],
+            ['Literature', 'Clam Down', 'Anelise Chen', 3, 2, 'clam-down.jpg'],
+            ['Art', 'The Penguin Modern Classics Book', 'Henry Eliot', 3, 2.5, 'penguin-classics.jpg'],
+            ['History', 'Sin Eater', 'Megan Campisi', 4, 2, 'sin-eater.jpg'],
+            ['Novels', 'Searching for Her', 'Jackson Clear', 4, 1.5, 'searching-for-her.jpg'],
+            ['Novels', 'The Faithful Dark', 'Cate Baumer', 3, 2, 'faithful-dark.jpg'],
+            ['Novels', 'Knowing What We Know', 'Jack Marrison', 5, 1, 'knowing.jpg'],
+            ['Novels', 'My Father, the Panda Killer', 'Jamie Jo Hoang', 4, 1.5, 'panda-killer.jpg'],
+            ['Novels', 'The Kingdom', 'Olivia Wilson', 5, 1.5, 'kingdom.jpg'],
+            ['Novels', 'When the Doves Disappeared', 'Sofi Oksanen', 3, 2, 'doves.jpg'],
+            ['Novels', 'The Moonfall Crown', 'Lyra Vale', 6, 2.5, 'moonfall-crown.jpg'],
+            ['Novels', 'Farewell, New York', 'Tianshi Sun', 4, 1.5, 'farewell-new-york.jpg'],
+            ['Novels', 'Saga', 'Brian K. Vaughan', 3, 1, 'saga.jpg'],
+            ['Novels', 'The Gold Keepers', 'Elizabeth Falkenberg', 4, 2, 'gold-keepers.jpg'],
+            ['Novels', 'The Ashen Crown', 'Elara Vance', 5, 2, 'ashen-crown.jpg'],
+            ['Novels', 'Soil', 'Jamie Kornegay', 3, 1.5, 'soil.jpg'],
+            ['Novels', 'Beyond the Ocean Door', 'Amisha Sathi', 4, 1.5, 'ocean-door.jpg'],
+            ['Cooking', 'Half Baked Harvest', 'Tieghan Gerard', 5, 2.5, 'half-baked-harvest.jpg'],
+            ['Cooking', 'My Recipe Book', 'Sara Nasser', 4, 1, 'my-recipe-book.jpg'],
+            ['Cooking', 'Baking Recipe', 'Isabel Mercado', 4, 1.5, 'baking-recipe.jpg'],
+            ['Cooking', 'Cook Book', 'John Smith', 5, 1.5, 'cook-book.jpg'],
+            ['Cooking', 'Delicious Home Cooking', 'Mark Patterson', 6, 2, 'home-cooking.jpg'],
+            ['Education', 'Activity Books for Kids', 'Kate', 6, 1, 'activity-books.jpg'],
         ];
 
-        foreach ($books as $i => [$categoryName, $title, $author, $quantity, $price]) {
+        foreach ($books as [$categoryName, $title, $author, $quantity, $price, $cover]) {
             $category = Category::firstOrCreate(['name' => $categoryName]);
 
             $book = Book::firstOrNew(['title' => $title]);
@@ -50,55 +61,16 @@ class BookSeeder extends Seeder
                 ]);
             }
 
-            $path = sprintf('books/book%02d.jpg', $i + 1);
+            $source = database_path("seeders/covers/$cover");
 
-            // ننزّل الغلاف فقط إذا مو محفوظ
-            if (! Storage::disk('public')->exists($path)) {
-                $content = $this->cover($title, $author);
-
-                if ($content) {
-                    Storage::disk('public')->put($path, $content);
-                }
-            }
-
-            if (Storage::disk('public')->exists($path)) {
-                $book->image = $path;
+            if (file_exists($source)) {
+                Storage::disk('public')->put("books/$cover", file_get_contents($source));
+                $book->image = "books/$cover";
             } else {
-                $this->command->warn("No cover downloaded for: $title");
+                $this->command->warn("Cover not found: $cover");
             }
 
             $book->save();
         }
     }
-
-    private function cover(string $title, string $author): ?string
-    {
-        try {
-            $id = Http::timeout(20)
-                ->get('https://openlibrary.org/search.json', [
-                    'title'  => $title,
-                    'author' => $author,
-                    'fields' => 'cover_i',
-                    'limit'  => 5,
-                ])
-                ->throw()
-                ->collect('docs')
-                ->pluck('cover_i')
-                ->filter()
-                ->first();
-
-            if (! $id) {
-                return null;
-            }
-
-            return Http::timeout(30)
-                ->get("https://covers.openlibrary.org/b/id/$id-L.jpg")
-                ->throw()
-                ->body();
-        }  catch (\Throwable $e) {
-    $this->command->error($e->getMessage());
-    return null;
 }
-    }
-}
-

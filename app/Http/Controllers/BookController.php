@@ -116,7 +116,7 @@ class BookController extends Controller
     }
 
     public function search(Request $request)
-{
+    {
     $data = $request->validate([
         'input' => ['nullable', 'string', 'max:100'],
        
@@ -126,9 +126,9 @@ class BookController extends Controller
         ->with('category:id,name')
         ->search($data['input'] ?? '')
         ->paginate(20);
-
-    return BookResource::collection($books);
-}
+ 
+        return BookResource::collection($books);
+    }
 
 
 }
