@@ -22,7 +22,8 @@ class OrderResource extends JsonResource
         'status'         => $this->status,
         'total_price'    => (float) $this->total_price,
         'borrower_confirmed_received_at' => $this->borrower_confirmed_received_at,
-        'items'          => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [
+        'create_at'       => $this->created_at->format('Y-m-d'),
+        'items'           => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [
             'book_id'     => $item->book_id,
             'title'       => $item->book->title,
             'quantity'    => $item->quantity,

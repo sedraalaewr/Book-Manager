@@ -19,6 +19,7 @@ class WalletRechargeRequestResource extends JsonResource
                 'user_id'      => $this->user_id,
                 'amount'       => $this->amount,
                 'status'       => $this->status,
+                'create_at'    => $this->created_at->format('Y-m-d'),
                 'User'         =>new UserResource($this->whenLoaded('user')) 
         ];
     }
